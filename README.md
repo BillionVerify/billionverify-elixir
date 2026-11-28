@@ -69,8 +69,12 @@ batch["deliverability_buckets"]["strict_deliverable"]
 # Wait for the job (polls every 5 s, up to 10 minutes by default)
 {:ok, status} = BillionVerify.wait_for_file_job(client, job["task_id"])
 
-# Or long-poll the server for up to 60 seconds
-{:ok, status} = BillionVerify.get_file_job_status(client, job["task_id"], timeout_seconds: 60)
+# Or long-poll the server for up to 60 seconds (0-90); it answers as soon as the job ends or pauses
+{:ok, %{"file_name" => _name} = status} =
+  BillionVerify.get_file_job_status(client, job["task_id"], timeout_seconds: 60)
+
+# Jobs, newest first (one page; pass "next_cursor" as :cursor while "has_more")
+{:ok, %{"items" => jobs}} = BillionVerify.list_file_jobs(client, limit: 20, status: "completed")
 
 # Download the results. Filters keep only the matching rows (combined with OR).
 {:ok, csv} = BillionVerify.download_file_results(client, job["task_id"], valid: true, catchall: true)
@@ -94,7 +98,9 @@ Without filters the API redirects the download to pre-signed storage. The SDK fo
 {:ok, webhook} =
   BillionVerify.create_webhook(client, "https://your-app.com/hooks/billionverify", [
     "file.completed",
-    "file.failed"
+    "file.failed",
+    "domain_search.completed",
+    "domain_search.batch_completed"
   ])
 
 webhook["secret"]   # shown only once: store it
@@ -102,6 +108,8 @@ webhook["secret"]   # shown only once: store it
 {:ok, webhooks} = BillionVerify.list_webhooks(client)
 {:ok, _} = BillionVerify.delete_webhook(client, webhook["id"])
 ```
+
+`domain_search.completed` fires when a domain search ends and `domain_search.batch_completed` when a batch ends; both are sent for `completed`, `completed_with_warning` and `failed`, told apart by `data.status`. Every delivery carries an `X-Webhook-Delivery-ID` header; failed deliveries are retried, so handle the same ID arriving more than once.
 
 Verify every delivery with the raw request body, the two headers and your secret:
 

@@ -176,8 +176,9 @@ defmodule BillionVerify do
   @doc """
   Gets a file job's status and progress (`GET /v1/verify/file/{job_id}`).
 
-  `:timeout_seconds` (0 to 300) turns the call into a long poll: the server answers
-  when the job finishes or the time is up. The HTTP timeout is extended to match.
+  `:timeout_seconds` (0 to 90) turns the call into a long poll: the server answers as
+  soon as the job is completed, completed_with_warning, failed, cancelled or paused, or
+  when the time is up, with the same full status. The HTTP timeout is extended to match.
   """
   @spec get_file_job_status(t(), String.t(), keyword()) :: result(map())
   def get_file_job_status(client, job_id, opts \\ []) do
@@ -185,7 +186,7 @@ defmodule BillionVerify do
       nil ->
         HTTP.json(client, :get, "/v1/verify/file/#{segment(job_id)}", call_opts(opts))
 
-      seconds when is_integer(seconds) and seconds >= 0 and seconds <= 300 ->
+      seconds when is_integer(seconds) and seconds >= 0 and seconds <= 90 ->
         http_timeout = max(client.timeout, (seconds + 10) * 1000)
 
         HTTP.json(
@@ -196,8 +197,21 @@ defmodule BillionVerify do
         )
 
       _ ->
-        {:error, Error.new(:validation, "Timeout must be between 0 and 300 seconds")}
+        {:error, Error.new(:validation, "Timeout must be between 0 and 90 seconds")}
     end
+  end
+
+  @doc """
+  Lists file jobs, newest first (`GET /v1/verify/file`). Options: `:limit` (1 to 100,
+  default 20), `:status`, `:cursor`. The result has `"items"`, `"has_more"` and
+  `"next_cursor"`; pass `"next_cursor"` as `:cursor` while `"has_more"` is true.
+  """
+  @spec list_file_jobs(t(), keyword()) :: result(map())
+  def list_file_jobs(client, opts \\ []) do
+    params = for k <- [:limit, :status, :cursor], Keyword.get(opts, k) != nil, do: {k, opts[k]}
+    request_opts = if params == [], do: [], else: [params: params]
+
+    HTTP.json(client, :get, "/v1/verify/file", request_opts ++ call_opts(opts))
   end
 
   @doc """
@@ -259,7 +273,8 @@ defmodule BillionVerify do
 
   @doc """
   Creates a webhook (`POST /v1/webhooks`). `url` must be HTTPS; `events` are
-  `"file.completed"` and `"file.failed"`. The returned `"secret"` is shown only once.
+  any of `"file.completed"`, `"file.failed"`, `"domain_search.completed"` and
+  `"domain_search.batch_completed"`. The returned `"secret"` is shown only once.
   """
   @spec create_webhook(t(), String.t(), [String.t()], keyword()) :: result(map())
   def create_webhook(client, url, events, opts \\ []) do
@@ -467,6 +482,7 @@ defmodule BillionVerify do
         upload_file: 2,
         get_file_job_status: 2,
         download_file_results: 2,
+        list_file_jobs: 1,
         resume_job: 2,
         wait_for_file_job: 2,
         get_credits: 1,

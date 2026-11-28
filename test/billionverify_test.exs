@@ -232,12 +232,43 @@ defmodule BillionVerifyTest do
       assert {:ok, _} = BillionVerify.get_file_job_status(client, "j", timeout_seconds: 30)
     end
 
-    test "rejects a timeout outside 0..300 without sending", %{client: client} do
+    test "long polling accepts 90 and returns the file name", %{client: client} do
+      Req.Test.stub(@stub, fn conn ->
+        assert conn.query_string == "timeout=90"
+        envelope(conn, %{"status" => "completed", "file_name" => "emails.csv"})
+      end)
+
+      assert {:ok, %{"file_name" => "emails.csv"}} =
+               BillionVerify.get_file_job_status(client, "j", timeout_seconds: 90)
+    end
+
+    test "rejects a timeout outside 0..90 without sending", %{client: client} do
       assert {:error, %Error{type: :validation}} =
-               BillionVerify.get_file_job_status(client, "j", timeout_seconds: 301)
+               BillionVerify.get_file_job_status(client, "j", timeout_seconds: 91)
 
       assert {:error, %Error{type: :validation}} =
                BillionVerify.get_file_job_status(client, "j", timeout_seconds: -1)
+    end
+
+    test "lists file jobs with the query", %{client: client} do
+      Req.Test.stub(@stub, fn conn ->
+        assert conn.request_path == "/v1/verify/file"
+
+        assert URI.decode_query(conn.query_string) == %{
+                 "limit" => "5",
+                 "status" => "completed",
+                 "cursor" => "c1"
+               }
+
+        envelope(conn, %{
+          "items" => [%{"task_id" => "j1", "file_name" => "emails.csv"}],
+          "has_more" => true,
+          "next_cursor" => "c2"
+        })
+      end)
+
+      assert {:ok, %{"items" => [%{"file_name" => "emails.csv"}], "next_cursor" => "c2"}} =
+               BillionVerify.list_file_jobs(client, limit: 5, status: "completed", cursor: "c1")
     end
 
     test "escapes the job id", %{client: client} do
