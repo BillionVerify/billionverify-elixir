@@ -2,6 +2,8 @@
 
 The official Elixir client for the [BillionVerify](https://billionverify.com) email verification API: single and batch verification, file verification, credits, webhooks, domain search and batch domain search.
 
+Need to check a list without writing code? The free [BillionVerify Email Checker](https://billionverify.com/email-checker) checks lists of up to 1,000 addresses: it tests format, domain mail records, disposable domains and role names. No sign-up or credit card needed.
+
 ## Installation
 
 Add `billionverify` to your dependencies in `mix.exs`:
@@ -200,6 +202,11 @@ client =
 2. Run `mix format --check-formatted`, `mix compile --warnings-as-errors` and `mix test`.
 3. Commit, then tag and push: `git tag v1.0.0 && git push origin main v1.0.0`.
 4. Publish the package and its docs: `HEX_API_KEY=... mix hex.publish --yes`. The `release` workflow does the same from a `v*` tag when the repository secret `HEX_API_KEY` is set.
+
+## Related links
+
+- [BillionVerify Email Checker](https://billionverify.com/email-checker): free email checker to check if an email address is valid
+- [BillionVerify API documentation](https://billionverify.com/docs)
 
 ## License
 
