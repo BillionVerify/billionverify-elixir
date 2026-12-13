@@ -2,7 +2,7 @@
 
 The official Elixir client for the [BillionVerify](https://billionverify.com) email verification API: single and batch verification, file verification, credits, webhooks, domain search and batch domain search.
 
-Need to check a list without writing code? The free [BillionVerify Email Checker](https://billionverify.com/email-checker) checks lists of up to 1,000 addresses: it tests format, domain mail records, disposable domains and role names. No sign-up or credit card needed.
+Need to verify an email without writing code? The [BillionVerify Email Checker](https://billionverify.com/email-checker) is free and needs no sign-up: paste one address for a live SMTP mailbox and catch-all check (up to 20 a day), or paste or upload up to 1,000 addresses to screen format, domain mail records, disposable domains, role names and typos.
 
 ## Installation
 
@@ -205,7 +205,7 @@ client =
 
 ## Related links
 
-- [BillionVerify Email Checker](https://billionverify.com/email-checker): free email checker to check if an email address is valid
+- [BillionVerify Email Checker](https://billionverify.com/email-checker): free email checker with no sign-up, to check if an email address is valid and the mailbox exists
 - [BillionVerify API documentation](https://billionverify.com/docs)
 
 ## License
