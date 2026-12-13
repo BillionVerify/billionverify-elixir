@@ -72,7 +72,7 @@ defmodule BillionVerifyTest do
         assert conn.request_path == "/v1/verify/single"
         assert get_req_header(conn, "bv-api-key") == ["bv_test_key"]
         assert hd(get_req_header(conn, "content-type")) =~ "application/json"
-        assert hd(get_req_header(conn, "user-agent")) == "billionverify-elixir/1.0.0"
+        assert hd(get_req_header(conn, "user-agent")) == "billionverify-elixir/1.1.0"
         {body, conn} = json_body(conn)
         assert body == %{"email" => "user@example.com"}
         envelope(conn, %{"email" => "user@example.com", "status" => "valid", "credits_used" => 1})

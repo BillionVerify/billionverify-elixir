@@ -31,7 +31,7 @@ defmodule BillionVerify do
 
   alias BillionVerify.{Error, HTTP}
 
-  @version "1.0.0"
+  @version "1.1.0"
   @default_base_url "https://api.billionverify.com"
   @terminal_file_states ~w(completed completed_with_warning failed cancelled paused)
   @terminal_search_states ~w(completed completed_with_warning failed)
